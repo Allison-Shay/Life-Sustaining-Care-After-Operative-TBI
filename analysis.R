@@ -255,7 +255,7 @@ apply_analytic_filters <- function(data_frame) {
   filter(!is.na(statedesignation), statedesignation %in% c(1,2,3,4,6))%>% # 5 doesn't exist for statedesignation and 7 = "not applicable"
   # filter(!is.na(hospdischargedisposition))%>%   # Don't exclude upfront (avoid selection bias)
   # filter(!is.na(withdrawallst))%>%              # Don't exclude upfront
-  filter(!is.na(ich_category))
+  filter(!is.na(ich_category), primarymethodpayment %in% c(1, 2, 3, 4, 6, 7, 10))
 }
 
 data_analytic <- apply_analytic_filters(data)
@@ -565,7 +565,7 @@ data_analytic <- data_analytic %>%
 ps_formula <- minority ~ ageyears + sex + iss +
   tbimidlineshift + ich_category +
   teachingstatus + verificationlevel +
-  statedesignation
+  statedesignation + primarymethodpayment
 
     
 data_ps <- transform_analysis_vars(data_analytic)
@@ -1036,9 +1036,9 @@ results_table <- bind_rows(
 
   summ_rr(wlt_out_rr,     "Withdrawal of LST",      nrow(matched_wlt),  term = term_name),
 
-  summ_lm(los_out,        "Hospital LOS",           nrow(matched), term = term_name),
-  summ_lm(icu_out,        "ICU LOS",                nrow(matched), term = term_name),
-  summ_lm(vent_out,       "Ventilator days",        nrow(matched), term = term_name),
+  summ_lm(los_out,        "Hospital LOS",           sum(!is.na(matched$finaldischargedays)), term = term_name),
+  summ_lm(icu_out,        "ICU LOS",                sum(!is.na(matched$totaliculos)), term = term_name),
+  summ_lm(vent_out,       "Ventilator days",        sum(!is.na(matched$totalventdays)), term = term_name),
 
   summ_lm(monitor_days_out, "Cerebral monitoring days", nrow(matched_monitor), term = term_name)
 ) %>%
